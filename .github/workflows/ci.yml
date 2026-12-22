@@ -28,6 +28,11 @@ jobs:
   secrets:
     name: Segredos (gitleaks)
     runs-on: ubuntu-latest
+    # Em PR, o gitleaks lista os commits do PR pela API. Em repositório privado isso
+    # exige pull-requests: read (em público passa sem). Só este job recebe a permissão.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
