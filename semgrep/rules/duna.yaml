@@ -1,0 +1,20 @@
+# Regras PRÓPRIAS do Duna Cloud (as do registro público do Semgrep vêm do input da Action).
+# Toda regra daqui tem de ter um teste ao lado (duna.go): ver "Como testar" no README.
+rules:
+  - id: duna-url-com-credencial-no-codigo
+    message: >-
+      URL de conexão com usuário e senha escritos no código. Segredo não entra no
+      repositório: leia de variável de ambiente (RABBITMQ_URL, REDIS_URL...) ou de um Secret.
+    severity: ERROR
+    languages: [generic]
+    paths:
+      include:
+        - "*.go"
+      exclude:
+        - "*_test.go" # testes usam credenciais de serviços efêmeros do runner (guest:guest)
+    # Exige "esquema://usuario:senha@" dentro de aspas. Placeholders de formato (%s) e de
+    # variável ($) ficam de fora de propósito: montar a URL a partir de variáveis é o correto.
+    pattern-regex: '"(amqp|amqps|postgres|postgresql|redis|rediss|mongodb)://[^"\s:/@%$]+:[^"\s@%$]+@'
+    metadata:
+      owner: devsecops
+      categoria: segredos

@@ -1,0 +1,71 @@
+name: Segurança Duna
+description: >-
+  Trivy (dependências, IaC, chart Helm e imagem) e Semgrep (código) com as versões,
+  regras e exceções mantidas pelo time de DevSecOps. Bloqueia em HIGH e CRITICAL.
+
+inputs:
+  semgrep-registry-rules:
+    description: Conjuntos do registro do Semgrep, separados por espaço (cada projeto escolhe os da sua linguagem).
+    default: "p/golang p/security-audit"
+  trivy-helm-values:
+    description: Arquivo de values (no repositório do projeto) para o Trivy renderizar o chart. Vazio se não houver chart.
+    default: ""
+  image:
+    description: Imagem já construída para escanear (ex.: duna-channel:ci). Vazio pula o scan de imagem.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # Versões vêm de versions.env (fonte única). Fica em $GITHUB_ENV para os passos seguintes.
+    - name: Carregar versões
+      shell: bash
+      run: cat "${{ github.action_path }}/versions.env" | grep -v '^#' | grep -v '^$' >> "$GITHUB_ENV"
+
+    - name: Configurar o chart Helm
+      if: inputs.trivy-helm-values != ''
+      shell: bash
+      env:
+        VALUES: ${{ inputs.trivy-helm-values }}
+      run: echo "TRIVY_HELM_VALUES=$VALUES" >> "$GITHUB_ENV"
+
+    # Só entram achados com correção disponível (ignore-unfixed): senão ninguém consegue agir.
+    # Exceções: trivy/.trivyignore, sempre com motivo e data de validade.
+    - name: Trivy (dependências, IaC e chart)
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      with:
+        version: ${{ env.TRIVY_VERSION }}
+        scan-type: fs
+        scan-ref: .
+        scanners: vuln,misconfig
+        severity: HIGH,CRITICAL
+        ignore-unfixed: true
+        exit-code: "1"
+        trivyignores: ${{ github.action_path }}/trivy/.trivyignore
+
+    - name: Trivy (imagem)
+      if: inputs.image != ''
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      with:
+        version: ${{ env.TRIVY_VERSION }}
+        scan-type: image
+        image-ref: ${{ inputs.image }}
+        severity: HIGH,CRITICAL
+        ignore-unfixed: true
+        exit-code: "1"
+        trivyignores: ${{ github.action_path }}/trivy/.trivyignore
+
+    # Semgrep roda pela imagem oficial fixada por digest. As regras próprias do
+    # time ficam em semgrep/rules e acompanham esta Action (sem token, sem download extra).
+    - name: Semgrep
+      shell: bash
+      env:
+        REGISTRY_RULES: ${{ inputs.semgrep-registry-rules }}
+        RULES_DIR: ${{ github.action_path }}/semgrep/rules
+      run: |
+        configs=()
+        for r in $REGISTRY_RULES; do configs+=(--config "$r"); done
+        docker run --rm \
+          -v "$PWD:/src" -v "$RULES_DIR:/regras:ro" -w /src \
+          "$SEMGREP_IMAGE" \
+          semgrep scan "${configs[@]}" --config /regras --error --metrics=off .

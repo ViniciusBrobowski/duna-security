@@ -1,0 +1,12 @@
+# Exceções do Trivy. Valem para TODOS os projetos que usam a Action.
+#
+# Só o time de DevSecOps altera este arquivo (CODEOWNERS), e toda linha TEM:
+#   1. o id (CVE-... ou AVD-...),
+#   2. um comentário com o MOTIVO e o chamado/ADR,
+#   3. uma data de validade (exp:AAAA-MM-DD). Passou a data, o achado volta a bloquear.
+#
+# Formato (exemplo, comentado):
+#   # Motivo: não alcançável, usamos só o cliente. Chamado SEC-123. Revisar em 2027-03-01.
+#   # CVE-2099-0001 exp:2027-03-01
+#
+# Vazio de propósito: nenhuma exceção aprovada hoje.
