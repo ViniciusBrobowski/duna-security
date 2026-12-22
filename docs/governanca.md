@@ -152,4 +152,6 @@ da Action, falsos positivos por regra. Uma ferramenta de gestão de vulnerabilid
 | Prazos de correção | exemplo da seção 4 | valores da política formal (SGSIP) |
 | Alerta | ainda não | integrado a Slack/e-mail e ao painel de vulnerabilidades |
 | Exceção | `.trivyignore` e `nosemgrep` com motivo | igual, mais chamado e revisão trimestral |
-| Acesso à Action privada | opção de acesso por repositórios do mesmo dono | opção de acesso por organização/enterprise **[a conferir]** |
+| Visibilidade do repositório de regras | **público** (projetos públicos só usam Action pública; rulesets no plano gratuito só em público) | **privado ou interno**, junto com todos os projetos que o consomem |
+| Acesso à Action | nenhum (público) | opção de acesso por organização/enterprise, só para repositórios privados ou internos **[a conferir]** |
+| Ruleset (PR e checks obrigatórios) | possível porque o repositório é público | exige plano pago ou enterprise para repositório privado **[a conferir]** |
