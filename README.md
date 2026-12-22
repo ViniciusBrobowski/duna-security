@@ -5,9 +5,15 @@ Fonte única de **versões, regras e exceções** de segurança do Duna Cloud, m
 DevSecOps; os times de produto só consomem (leitura). Os projetos não copiam jobs
 de segurança: chamam esta Action, então uma mudança de regra chega a todos de uma vez.
 
-> Repositório **privado**. O modelo de governança (quem pode o quê, como uma regra
-> muda, exceções, emergência) está em [docs/governanca.md](docs/governanca.md),
-> escrito como numa empresa com vários times e um time de DevSecOps separado.
+> O modelo de governança (quem pode o quê, como uma regra muda, exceções, emergência)
+> está em [docs/governanca.md](docs/governanca.md), escrito como numa empresa com vários
+> times e um time de DevSecOps separado.
+>
+> **Visibilidade:** neste lab o repositório é **público**, por duas razões práticas: os
+> projetos que o usam são públicos (um repositório público não consegue usar uma Action
+> privada) e, no plano gratuito do GitHub, rulesets só funcionam em repositório público.
+> Numa empresa ele seria **privado ou interno**, junto com os projetos que o consomem.
+> Nada aqui é segredo: segredos nunca entram neste repositório.
 
 ## O que tem aqui
 | Caminho | Para quê |
@@ -39,10 +45,10 @@ Referencie sempre por **hash de commit**, como todas as Actions do Duna:
           image: meu-servico:ci                                  # se construiu imagem
 ```
 
-Para o repositório do projeto poder usar esta Action (que é privada), ligue em
-**Settings → Actions → General → Access** deste repositório a opção de acesso por
-repositórios do mesmo dono. Não precisa de token.
-**[a conferir]** o nome exato da opção na documentação do GitHub.
+Sendo público, nenhum token nem configuração extra é necessário. Se este repositório
+for privado (caso corporativo), ligue em **Settings → Actions → General → Access** a opção
+de acesso por repositórios do mesmo dono/organização, e só repositórios **privados ou
+internos** poderão usá-lo.
 
 ## Como testar uma regra
 Toda regra em `semgrep/rules/<arquivo>.yaml` tem um arquivo de teste com o mesmo
