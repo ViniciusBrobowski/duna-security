@@ -1,0 +1,11 @@
+# Quem aprova mudanças em cada parte. Com a regra "exigir revisão dos code owners"
+# ligada no ruleset, nenhuma regra, versão ou exceção entra sem o time dono.
+#
+# No lab: uma pessoa só. Numa organização, trocar pelo time (ex.: @duna/devsecops)
+# e exigir 2 aprovações. Ver docs/governanca.md.
+*                       @ViniciusBrobowski
+/trivy/.trivyignore     @ViniciusBrobowski
+/versions.env           @ViniciusBrobowski
+/semgrep/rules/         @ViniciusBrobowski
+/action.yml             @ViniciusBrobowski
+/.github/               @ViniciusBrobowski
