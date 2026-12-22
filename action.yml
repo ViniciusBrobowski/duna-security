@@ -5,13 +5,13 @@ description: >-
 
 inputs:
   semgrep-registry-rules:
-    description: Conjuntos do registro do Semgrep, separados por espaço (cada projeto escolhe os da sua linguagem).
+    description: "Conjuntos do registro do Semgrep, separados por espaço (cada projeto escolhe os da sua linguagem)."
     default: "p/golang p/security-audit"
   trivy-helm-values:
-    description: Arquivo de values (no repositório do projeto) para o Trivy renderizar o chart. Vazio se não houver chart.
+    description: "Arquivo de values (no repositório do projeto) para o Trivy renderizar o chart. Vazio se não houver chart."
     default: ""
   image:
-    description: Imagem já construída para escanear (ex.: duna-channel:ci). Vazio pula o scan de imagem.
+    description: "Imagem já construída para escanear (ex.: duna-channel:ci). Vazio pula o scan de imagem."
     default: ""
 
 runs:
